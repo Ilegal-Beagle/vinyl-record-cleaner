@@ -43,7 +43,7 @@ for i in tqdm(range(START, min(START + N_TEST, len(ds)))):
     if np.sqrt(np.mean(clean ** 2)) < 1e-3:
         continue
 
-    noisy, _ = add_grammaphone_noise(clean, SR)
+    noisy, _ = add_grammaphone_noise(clean, SR, split="test")
 
     # Predict restoration settings for the noisy segment
     with torch.no_grad():

@@ -5,6 +5,8 @@ import numpy as np
 import soundfile as sf
 import sys
 import os
+from pathlib import Path
+from functools import lru_cache
 
 
 def add_noise(audio: np.ndarray, sample_rate: int):
@@ -110,22 +112,26 @@ def add_noise(audio: np.ndarray, sample_rate: int):
 
     return noisy, sample_rate
 
+@lru_cache(maxsize=None)
+def get_noise_files(split):
+    files = sorted([
+        path for path in Path(f"data/raw/noise/{split}").rglob("*")
+        if path.is_file() and path.suffix.lower() in (".wav", ".flac")
+    ])
 
-def add_grammaphone_noise(audio: np.ndarray, sr: int):
-    sr = yaml.safe_load(open('configs.yaml'))['sample_rate']
-    # duration = len(audio) / sample_rate
+    if not files:
+        raise FileNotFoundError(f"No noise files found in {split}")
+
+    return files
+
+def add_grammaphone_noise(audio: np.ndarray, sr: int, split="train"):
 
     noisy = audio.copy()
 
-    noise_path = 'data/raw/noise/'
-
     # get a random noise segment
-    dirs = os.listdir(noise_path)
-    dir = np.random.choice(dirs)
-    files = os.listdir(f'data/raw/noise/{dir}')
-    file = np.random.choice(files)
-    path = f'{noise_path}{dir}/{file}'
-    
+    files = get_noise_files(split)
+    path = files[np.random.randint(len(files))]
+
     noise, _ = librosa.load(path, sr=sr)
 
     # match length: loop if too short, random crop if too long
