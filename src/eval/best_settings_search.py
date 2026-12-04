@@ -9,9 +9,9 @@ from tqdm import tqdm
 K = 8  # number of settings
 
 # Fixed (noisy, clean) pairs so every candidate is scored on identical data
-def make_pairs(clean_segments, sr, add_noise, n_pairs, seed=0, silence_rms=1e-3):
+def make_pairs(clean_segments, sr, add_grammaphone_noise, n_pairs, seed=0, silence_rms=1e-3):
     rng = np.random.default_rng(seed)
-    np.random.seed(seed)                      # add_noise uses global np.random
+    np.random.seed(seed)                      # add_grammaphone_noise uses global np.random
     idx = rng.permutation(len(clean_segments))
     pairs = []
 
@@ -22,7 +22,7 @@ def make_pairs(clean_segments, sr, add_noise, n_pairs, seed=0, silence_rms=1e-3)
         if np.sqrt(np.mean(clean ** 2)) < silence_rms:
             continue
         
-        noisy, _ = add_noise(clean, sr)
+        noisy, _ = add_grammaphone_noise(clean, sr)
         pairs.append((noisy, clean))
         if len(pairs) == n_pairs:
             break
@@ -69,13 +69,13 @@ def refine(best, pairs, sr, rounds=3, n_local=20, sigma=0.15, seed=1):
     return best, best_score
 
 # run this to acutally get the results and output them to a json for later use
-def run(clean_segments, sr, add_noise, out="results/best_fixed.json"):
+def run(clean_segments, sr, add_grammaphone_noise, out="results/best_fixed.json"):
     # cheap, many candidates on few pairs
-    small = make_pairs(clean_segments, sr, add_noise, n_pairs=40, seed=0)
+    small = make_pairs(clean_segments, sr, add_grammaphone_noise, n_pairs=40, seed=0)
     cands, _ = random_search(small, sr, n_candidates=100)
 
     # score the top 10 on a bigger set to avoid picking a lucky fluke
-    large = make_pairs(clean_segments, sr, add_noise, n_pairs=200, seed=1)
+    large = make_pairs(clean_segments, sr, add_grammaphone_noise, n_pairs=200, seed=1)
     top = [(c, score(c, large, sr)) for c in cands[:10]]
     best, _ = max(top, key=lambda t: t[1])
 
@@ -91,7 +91,7 @@ if __name__ == '__main__':
     import datasets
     from torch.utils.data import DataLoader
     from src.rl.train import collate
-    from src.data.noise import add_noise
+    from src.data.noise import add_grammaphone_noise
 
     cfg = yaml.safe_load(open('configs.yaml'))
     SR = cfg['sample_rate']
@@ -103,6 +103,6 @@ if __name__ == '__main__':
     for i in range(10):
         clean.append(training_ds[i]['audio']['array'])
 
-    run(clean, SR, add_noise)
+    run(clean, SR, add_grammaphone_noise)
 
 

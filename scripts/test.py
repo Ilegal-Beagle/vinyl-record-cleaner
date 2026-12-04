@@ -1,6 +1,6 @@
 import numpy as np, pandas as pd, torch, yaml, datasets
 from tqdm import tqdm
-from src.data.noise import add_noise
+from src.data.noise import add_grammaphone_noise
 from src.data.spectrogram import create_spectrogram
 from src.denoiser.apply import apply_gpu
 from src.rl.policy import Policy
@@ -43,7 +43,7 @@ for i in tqdm(range(START, min(START + N_TEST, len(ds)))):
     if np.sqrt(np.mean(clean ** 2)) < 1e-3:
         continue
 
-    noisy, _ = add_noise(clean, SR)
+    noisy, _ = add_grammaphone_noise(clean, SR)
 
     # Predict restoration settings for the noisy segment
     with torch.no_grad():

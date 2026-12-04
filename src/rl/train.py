@@ -1,5 +1,5 @@
 from src.data.spectrogram import create_spectrogram
-from src.data.noise import add_noise
+from src.data.noise import add_grammaphone_noise
 from src.rl.policy import Policy
 from src.rl.reward import batch_reward
 from pathlib import Path
@@ -56,7 +56,7 @@ def collate(batch):
             audio = audio["array"]
 
         clean = fix_length(np.asarray(audio, dtype=np.float32))
-        noisy, _ = add_noise(clean, SR)
+        noisy, _ = add_grammaphone_noise(clean, SR)
 
         assert noisy.shape == clean.shape, (noisy.shape, clean.shape)
 
