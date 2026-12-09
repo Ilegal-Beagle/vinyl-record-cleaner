@@ -1,35 +1,24 @@
 import numpy as np
-import noisereduce
 import torch
 from src.denoiser.gpu_declick import batch_gpu_declick
+from src.denoiser.wiener_filter import batch_wiener_filter, apply_filter
+
 
 def to_settings(a: np.ndarray, sr: int) -> dict:
     a = np.clip(np.asarray(a, dtype=float), 0.0, 1.0)
 
-    n_fft = 2 ** int(round(8 + a[5] * 3 + np.log2(sr / 22050)))
-    hop = n_fft // 4
-
-    min_freq_hz = 2 * sr / n_fft + 1
-    min_time_ms = 1000 * hop / sr + 1
-
     return {
-        "prop_decrease": float(a[0]),
-        "sigmoid_slope_nonstationary": 5.0 + a[1] * 10.0,
-        "freq_mask_smooth_hz": min_freq_hz + a[2] * (1000.0 - min_freq_hz),
-        "time_mask_smooth_ms": min_time_ms + a[3] * (200.0 - min_time_ms),
-        "thresh_n_mult_nonstationary": 1.0 + a[4] * 3.0,
-        "n_fft": n_fft,
-        "stationary": False,
+        "strength": float(a[0]),
+        "noise_scale": 64.0 * a[1] ** 2,
+        "gain_floor": 0.1 + 0.6 * a[2],
     }
 
 
 def apply_spectral(waveform, sample_rate, action):
-    out = noisereduce.reduce_noise(
-        y=waveform,
-        sr=sample_rate,
-        **to_settings(action, sample_rate),
-        use_torch=torch.cuda.is_available(),
-        device="cuda" if torch.cuda.is_available() else "cpu"
+    out = apply_filter(
+        waveform,
+        sample_rate,
+        **to_settings(action, sample_rate)
     )
 
     return np.nan_to_num(out, nan=0.0)
@@ -39,24 +28,34 @@ def apply_spectral(waveform, sample_rate, action):
 def apply_gpu_batch(waveforms, sample_rate, actions):
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    waveforms = torch.as_tensor(waveforms, dtype=torch.float32, device=device)
+    waveforms = torch.as_tensor(
+        waveforms, dtype=torch.float32, device=device
+    )
 
-    actions = torch.as_tensor(actions, dtype=torch.float32, device=device).clamp(0, 1)
+    actions = torch.as_tensor(
+        actions, dtype=torch.float32, device=device
+    ).clamp(0, 1)
 
     gpu_actions = torch.stack([
-        actions[:, 6],
-        actions[:, 7]
+        actions[:, 3],
+        actions[:, 4]
     ], dim=1)
 
-    declicked = batch_gpu_declick(waveforms, sample_rate, gpu_actions)
+    declicked = batch_gpu_declick(
+        waveforms, sample_rate, gpu_actions
+    )
 
-    declicked = declicked.cpu().numpy()
-    actions = actions.cpu().numpy()
+    wiener_actions = torch.stack([
+        actions[:, 0],
+        64.0 * actions[:, 1] ** 2,
+        0.1 + 0.6 * actions[:, 2]
+    ], dim=1)
 
-    return np.stack([
-        apply_spectral(waveform, sample_rate, action)
-        for waveform, action in zip(declicked, actions)
-    ])
+    restored = batch_wiener_filter(
+        declicked, sample_rate, wiener_actions
+    )
+
+    return np.nan_to_num(restored.cpu().numpy(), nan=0.0)
 
 
 def apply_gpu(waveform, sample_rate, action):
