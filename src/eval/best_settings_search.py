@@ -6,7 +6,7 @@ from src.denoiser.apply import apply_gpu
 from src.rl.reward import delta_si_sdr
 from tqdm import tqdm
 
-K = 8  # number of settings
+K = 5  # number of settings
 
 # Fixed (noisy, clean) pairs so every candidate is scored on identical data
 def make_pairs(clean_segments, sr, add_grammaphone_noise, n_pairs, seed=0, silence_rms=1e-3):
