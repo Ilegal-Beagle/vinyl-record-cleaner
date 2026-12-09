@@ -19,7 +19,7 @@ ds = datasets.load_from_disk("data/raw/test").cast_column(
     "audio", datasets.Audio(sampling_rate=SR)
 )
 
-policy = Policy(8)
+policy = Policy(5)
 
 policy.load_state_dict(torch.load("results/policy.pt", map_location="cpu"))
 
@@ -103,7 +103,7 @@ for metric in ["delta_si_sdr", "delta_spec"]:
     print(grouped.apply(lambda x: (x > 0).mean() * 100).round(2))
 
 
-action_df = pd.DataFrame(policy_actions, columns=[f"action_{i}" for i in range(8)])
+action_df = pd.DataFrame(policy_actions, columns=[f"action_{i}" for i in range(5)])
 
 action_df.to_csv("results/policy_actions.csv", index=False)
 
