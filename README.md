@@ -1,6 +1,35 @@
 # vinyl-record-cleaner
 
-## Project Strucrture
+## What it do
+
+The goal of this project is to train a reinforcement learning model to try to denoise a noisy audio file by using a denoiser tool.
+
+## Requirements
+
+Run `pip install -r requirements.txt`
+
+## Data
+
+The music data is pulled from HuggingFace [FMA-SMALL](https://huggingface.co/datasets/benjamin-paine/free-music-archive-small). Run to following to download and split the data:
+```
+python -m src.data.download
+python -m src.data.split
+```
+The record noise used to train the model comes from [this project](https://github.com/eloimoliner/denoising-historical-recordings) for restoring historic recordings. [Here](http://research.spa.aalto.fi/publications/papers/icassp22-denoising/media/datasets/Gramophone_Record_Noise_Dataset.zip) is the direct link to the noise download. To use the noise data, unzip it into `/data/raw/noise/`.
+
+## Train it Yourself
+
+To train it you should be able to execute `python -m scripts.train`
+
+## Testing Testing One Two Three
+
+To test it you should be able to execute `python -m scripts.test`
+
+## Results
+
+Results are stored in `results/` and can be views from `notebooks/results.ipynb`
+
+<!-- ## Project Strucrture
 
 - `src`: Where the acutal code lives for the project.
     - `data`: data handling logic goes here.
@@ -27,4 +56,4 @@
 - `data`: stores the audio files from datasets (.gitignored).
 - `notebooks`: Python notebooks go here to show the results of the model.
 - `results`: where the CSVs of the resutls of the model will go.
-- `configs.yaml`: default configuration for sample rates of audio, STFT settings, an other things that will need to be used in multiple places
+- `configs.yaml`: default configuration for sample rates of audio, STFT settings, an other things that will need to be used in multiple places -->
