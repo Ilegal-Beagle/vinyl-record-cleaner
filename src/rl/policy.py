@@ -9,9 +9,9 @@ class Policy(nn.Module):
 
         # pooling layer
         self.body = nn.Sequential(
-            nn.Conv2d(1, 16, 3, padding=1), nn.BatchNorm2d(16), nn.ReLU(), nn.MaxPool2d(2),
-            nn.Conv2d(16, 32, 3, padding=1), nn.BatchNorm2d(32), nn.ReLU(), nn.MaxPool2d(2),
-            nn.Conv2d(32, 64, 3, padding=1), nn.BatchNorm2d(64), nn.ReLU(),
+            nn.Conv2d(1, 16, 3, padding=1), nn.GroupNorm(4, 16), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(16, 32, 3, padding=1), nn.GroupNorm(4, 32), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(32, 64, 3, padding=1), nn.GroupNorm(4, 64), nn.ReLU(),
             nn.AdaptiveAvgPool2d(1), nn.Flatten(),
         )
         
@@ -31,7 +31,7 @@ class Policy(nn.Module):
         elif spec.ndim == 3:          # (B, freq, time) -> (B, 1, freq, time)
             spec = spec[:, None]
         spec = torch.log1p(spec)      # compress magnitude range (optional, but helps)
-        features = self.body(spec)
+        features = self.body(spec * 1000)
         mean = torch.sigmoid(self.linear_layer(features))
         return Normal(mean, self.log_std.exp())
 

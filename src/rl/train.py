@@ -32,7 +32,7 @@ FIELDS = [
     "epoch", "step", "mean_reward", "reward_std", "loss",
     "n_kept", "n_total", "frac_worse_than_noop", "mean_std",
     "grad_norm"
-] + [f"action_{i}" for i in range(8)]
+] + [f"action_{i}" for i in range(5)]
 
 
 def fix_length(x, n=SEG_LEN):
@@ -96,7 +96,7 @@ def train():
         pin_memory=torch.cuda.is_available()
     )
 
-    policy = Policy(settings_shape=8).to(device)
+    policy = Policy(settings_shape=5).to(device)
 
     opt = torch.optim.Adam(policy.parameters(), lr=3e-4)
 
@@ -161,7 +161,7 @@ def train():
                 "grad_norm": float(grad_norm),
                 **{
                     f"action_{i}": actions[:, i].mean().item()
-                    for i in range(8)
+                    for i in range(5)
                 },
             }
 
