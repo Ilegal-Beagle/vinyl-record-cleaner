@@ -16,7 +16,7 @@ cfg = yaml.safe_load(open("configs.yaml"))
 SR = cfg["sample_rate"]
 OVERLAP = 0.25
 
-policy = Policy(8)
+policy = Policy(5)
 
 policy.load_state_dict(
     torch.load("results/policy.pt", map_location="cpu")
@@ -31,7 +31,7 @@ def restore_file(file_path):
     mono = audio.ndim == 1
 
     if mono:
-        restored_audio = restored_audio[:, None]
+        audio = audio[:, None]
 
     segment_length = sample_rate * cfg["segment_seconds"]
     overlap = int(segment_length * OVERLAP)
@@ -77,10 +77,31 @@ def restore_file(file_path):
 
         for channel in range(audio.shape[1]):
 
+            waveform = segment[:, channel]
+
+            if sample_rate != SR:
+                waveform = librosa.resample(
+                    waveform,
+                    orig_sr=sample_rate,
+                    target_sr=SR
+                )
+
             restored = apply_gpu(
-                segment[:, channel],
-                sample_rate,
+                waveform,
+                SR,
                 action
+            )
+
+            if sample_rate != SR:
+                restored = librosa.resample(
+                    restored,
+                    orig_sr=SR,
+                    target_sr=sample_rate
+                )
+
+            restored = librosa.util.fix_length(
+                restored,
+                size=segment_length
             )
 
             restored_audio[start:start + original_length, channel] += (
