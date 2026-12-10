@@ -1,30 +1,38 @@
 # vinyl-record-cleaner
 
-## Project Strucrture
+## Project Structure
 
-- `src`: Where the acutal code lives for the project.
+- `src`: Where the actual code lives for the project.
     - `data`: data handling logic goes here.
         - `download.py` downloads from FMA into `data/raw`
-        - `noise.py` takes in a waveform, adds noise to it, and returns a new waveform with noise added.
+        - `noise.py` takes in a waveform, adds recorded vinyl noise to it and generates noisy audio for training and testing.
         - `split.py` splits the data into training sets, validation sets, and test sets. This will need to taken in a list of song IDs from FMA and create three files (`train.txt`, `val.txt`, `test.txt`) that contain the song IDs for each set.
         - `spectrogram.py` that takes in a waveform and returns a spectrogram of that waveform.
 
     - `rl`: the actual NN/RL model lives here.
-        - `policy.py`: takes in a batch of spectrograms, outputs a vector of settings for a denoiser to apply
-        - `reward.py`: takes in noisy waveform, restored, waveform, and clean waveform, ouputs a score for reinforcement.
-        - `train.py`: takes in a files of song IDs, returns a saved model checkpoint, a training log CSV, and the validation run reward.
+        - `policy.py`: implements a CNN that takes in a batch of spectrograms, outputs a vector of settings for a denoiser to apply
+        - `reward.py`: takes in noisy waveform, restored, waveform, and clean waveform, outputs a score for reinforcement.
+        - `train.py`: trains the model on noisy audio and returns a saved model checkpoint, a training log CSV, and the validation run reward.
 
-    - `denoiser/apply.py`: Takes in a waveform and settings vector, returns a denoised version of the original waveform. 
+    - `denoiser`: contains audio restoration algorithms
+        - `apply.py`: maps the five actions selected by the policy to denoising settings and applies the declicker and Wiener filter to the waveform.
+        - `gpu_declick.py`: implements click removal using batched processing.
+        - `wiener_filter.py`: implements frequency-domain Wiener filtering using the noise profile and model-controlled settings.
     
-    - `eval`: evaluation logic goes here.
+    - `eval`: evaluation logic
         - `baselines.py`: defines the comparison of:
             1. no processing
-            2. default noise filter from `noisereduce`
-            3. a combination of settings that work best for denoising on average (not completely necessary but would be nice to compare it with). This would entail seaching through different values for the denoiser until you find something that works best on average.
-        - `evaluate.py`: Actaully executes the comparison from`baseline.py`
+            2. default denoising settings
+            3. a combination of settings that work best for denoising on average (not completely necessary but would be nice to compare it with).
+        - `best_settings_search.py`: searches for a fixed set of denoising parameters that maximizes average SI-SDR improvement on training examples.
         - `stats.py`: takes in results CSV and creates a summary of the model
 
-- `data`: stores the audio files from datasets (.gitignored).
-- `notebooks`: Python notebooks go here to show the results of the model.
-- `results`: where the CSVs of the resutls of the model will go.
-- `configs.yaml`: default configuration for sample rates of audio, STFT settings, an other things that will need to be used in multiple places
+- `scripts`: contains scripts used to prepare, train, test, and run the model.
+    - `build_noise_profile.py`: generates an average frequency-domain noise profile from the training noise recordings and saves it to data/noise_profile.npy for use in the Wiener filter.
+    - `train.py`: is the entry point for training the model.
+    - `test.py`: evaluates the trained policy against the baseline methods.
+    - `restore.py`: restores full audio recordings.
+- `data`: stores the audio files from datasets (noise set and clean music set) (.gitignored).
+- `notebooks`: contains notebooks to show the results of the model.
+- `results`: stores the results of the model.
+- `configs.yaml`: contains the default configuration for sample rates of audio, STFT settings, and other things that will need to be used in multiple places
