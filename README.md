@@ -17,6 +17,9 @@ python -m src.data.split
 ```
 The record noise used to train the model comes from [this project](https://github.com/eloimoliner/denoising-historical-recordings) for restoring historic recordings. [Here](http://research.spa.aalto.fi/publications/papers/icassp22-denoising/media/datasets/Gramophone_Record_Noise_Dataset.zip) is the direct link to the noise download. To use the noise data, unzip it into `/data/raw/noise/`.
 
+Once the noise data is downloaded, run `python split_noise.py`.
+
+
 ## Train it Yourself
 
 To train the model execute `python -m scripts.train`
