@@ -29,7 +29,7 @@ To test it you should be able to execute `python -m scripts.test`
 
 Results are stored in `results/` and can be views from `notebooks/results.ipynb`
 
-<!-- ## Project Strucrture
+## Project Structure
 
 - `src`: Where the actual code lives for the project.
     - `data`: data handling logic goes here.
