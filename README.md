@@ -1,8 +1,8 @@
 # vinyl-record-cleaner
 
-## What it do
+## What it does
 
-The goal of this project is to train a reinforcement learning model to try to denoise a noisy audio file by using a denoiser tool.
+The goal of this project is to train a reinforcement learning model to try to denoise a noisy audio file by using a custom declicker and Wiener filter.
 
 ## Requirements
 
@@ -10,7 +10,7 @@ Run `pip install -r requirements.txt`
 
 ## Data
 
-The music data is pulled from HuggingFace [FMA-SMALL](https://huggingface.co/datasets/benjamin-paine/free-music-archive-small). Run to following to download and split the data:
+The music data is pulled from HuggingFace [FMA-SMALL](https://huggingface.co/datasets/benjamin-paine/free-music-archive-small). Run the following to download and split the data:
 ```
 python -m src.data.download
 python -m src.data.split
@@ -19,15 +19,15 @@ The record noise used to train the model comes from [this project](https://githu
 
 ## Train it Yourself
 
-To train it you should be able to execute `python -m scripts.train`
+To train the model execute `python -m scripts.train`
 
 ## Testing Testing One Two Three
 
-To test it you should be able to execute `python -m scripts.test`
+To test it execute `python -m scripts.test`
 
 ## Results
 
-Results are stored in `results/` and can be views from `notebooks/results.ipynb`
+Results are stored in `results/` and can be viewed from `notebooks/results.ipynb`
 
 ## Project Structure
 
